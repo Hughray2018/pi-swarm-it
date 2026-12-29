@@ -1,0 +1,13 @@
+{
+  "scene_id": "evt_demo",
+  "trigger": "demo_init",
+  "tags": ["demo", "template"],
+  "lines": [
+    {
+      "key": "evt_demo_01",
+      "speaker": "narrator",
+      "expr": "neutral",
+      "text": "Welcome, {player_name}. Red/Blue zone contract is online."
+    }
+  ]
+}

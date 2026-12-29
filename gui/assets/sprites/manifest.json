@@ -1,0 +1,180 @@
+{
+  "version": "1.1",
+  "created_at": "2026-12-15",
+  "format": {
+    "type": "PNG",
+    "width": 1024,
+    "height": 1024,
+    "transparent_background": true,
+    "framing": "square upper-body game sprite"
+  },
+  "style_recipe": {
+    "model": "nai-diffusion-5-full",
+    "steps": 27,
+    "sampler": "k_euler_ancestral",
+    "scale": 6.0,
+    "uc_preset": "Human Focus",
+    "quality_preset": "light",
+    "use_coords": false,
+    "base_prompt_prefix": "0.65::mochizuki kei::, 1.2::Aduare::, 0.85::birdman46049238 ::,year 2026, year 2025,pixel art, upper body,"
+  },
+  "characters": {
+    "gemini": {
+      "label": "Gemini Hydrogen",
+      "display_name": "Gemini Hydrogen",
+      "suggested_roles": ["studio-lead", "red-writer"],
+      "sprites": {
+        "idle": "gemini_idle.png",
+        "work": "gemini_work.png"
+      },
+      "seeds": {
+        "idle": 5605961540,
+        "work": 2244124058
+      }
+    },
+    "deepseek": {
+      "display_name": "DeepSeek",
+      "suggested_roles": ["backend-dev", "qa-release", "blue-coder", "red-packer"],
+      "sprites": {
+        "idle": "deepseek_idle.png",
+        "work": "deepseek_work.png"
+      },
+      "seeds": {
+        "idle": 6667574840,
+        "work": 7253828125
+      }
+    },
+    "claude": {
+      "display_name": "Claude",
+      "suggested_roles": ["ui-pixel-artist"],
+      "sprites": {
+        "idle": "claude_idle.png",
+        "work": "claude_work.png"
+      },
+      "seeds": {
+        "idle": 8845300052,
+        "work": 3059193181
+      }
+    },
+    "minimax": {
+      "label": "MiniMax",
+      "display_name": "MiniMax",
+      "suggested_roles": ["minimax-reporter", "content-writer", "media-agent"],
+      "idle": "minimax_idle.png",
+      "work": "minimax_work.png",
+      "sprites": {
+        "idle": "minimax_idle.png",
+        "work": "minimax_work.png"
+      },
+      "seeds": {
+        "idle": 1906574077,
+        "work": 1846141961
+      }
+    },
+    "kimi": {
+      "label": "Kimi",
+      "display_name": "Kimi",
+      "suggested_roles": ["kimi-analyst", "long-context", "research-lead"],
+      "idle": "kimi_idle.png",
+      "work": "kimi_work.png",
+      "sprites": {
+        "idle": "kimi_idle.png",
+        "work": "kimi_work.png"
+      },
+      "seeds": {
+        "idle": 5913575282,
+        "work": 4891191669
+      }
+    },
+    "gemini_neon": {
+      "label": "Gemini NEON",
+      "display_name": "Gemini NEON",
+      "suggested_roles": ["studio-lead", "pm-neon"],
+      "idle": "gemini_neon_idle.png",
+      "work": "gemini_neon_work.png",
+      "sprites": {
+        "idle": "gemini_neon_idle.png",
+        "work": "gemini_neon_work.png"
+      },
+      "seeds": {
+        "idle": 9474435720,
+        "work": 5197242564
+      }
+    },
+    "gemini_carbon": {
+      "label": "Gemini Carbon",
+      "display_name": "Gemini Carbon",
+      "suggested_roles": ["architect", "reviewer"],
+      "idle": "gemini_carbon_idle.png",
+      "work": "gemini_carbon_work.png",
+      "sprites": {
+        "idle": "gemini_carbon_idle.png",
+        "work": "gemini_carbon_work.png"
+      },
+      "seeds": {
+        "idle": 9236071138,
+        "work": 9503788201
+      }
+    },
+    "gpt_astra": {
+      "label": "GPT Astra",
+      "display_name": "GPT Astra",
+      "suggested_roles": ["gpt-astra", "openai-dev"],
+      "idle": "gpt_astra_idle.png",
+      "work": "gpt_astra_work.png",
+      "sprites": {
+        "idle": "gpt_astra_idle.png",
+        "work": "gpt_astra_work.png"
+      },
+      "seeds": {
+        "idle": 7404442632,
+        "work": 1353782718
+      }
+    },
+    "gpt_sol": {
+      "label": "GPT SOL",
+      "display_name": "GPT SOL",
+      "suggested_roles": ["gpt-sol", "openai-lead"],
+      "idle": "gpt_sol_idle.png",
+      "work": "gpt_sol_work.png",
+      "sprites": {
+        "idle": "gpt_sol_idle.png",
+        "work": "gpt_sol_work.png"
+      },
+      "seeds": {
+        "idle": 6190152119,
+        "work": 1873567219
+      }
+    },
+    "grok": {
+      "label": "Grok",
+      "display_name": "Grok",
+      "suggested_roles": ["grok", "xai-dev", "qa-release"],
+      "idle": "grok_idle.png",
+      "work": "grok_work.png",
+      "sprites": {
+        "idle": "grok_idle.png",
+        "work": "grok_work.png"
+      },
+      "seeds": {
+        "idle": 4893064970,
+        "work": 8770123145
+      }
+    },
+    "gemini_helium": {
+      "label": "Gemini Helium",
+      "display_name": "Gemini Helium",
+      "suggested_roles": ["studio-lead", "helium-agent"],
+      "idle": "gemini_helium_idle.png",
+      "work": "gemini_helium_work.png",
+      "sprites": {
+        "idle": "gemini_helium_idle.png",
+        "work": "gemini_helium_work.png"
+      },
+      "seeds": {
+        "idle": 5949522088,
+        "work": 3397834042
+      }
+    }
+  }
+}

@@ -1,0 +1,55 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+
+# Logs & temporary files
+*.log
+*.tmp
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# IDE / editor
+.vscode/
+.idea/
+
+# Local runtime artifacts
+scripts/alias_map.json
+
+# Local teams, compiled agents, personal profiles and provider settings
+/.pi/teams/
+/.pi/team.json
+/.pi/active-team.json
+/.pi/agents/
+/.pi/profiles/
+/.pi/settings.json
+/.pi/skills/*
+!/.pi/skills/team-architect/
+!/templates/teams/
+!/templates/teams/*.json
+
+# Pi local session / runtime data
+.pi/sessions/
+.pi/tasks/
+.pi/uploads/
+.pi/runtime-prompts/
+
+# CDP browser profile (login state / cookies)
+.cdp-profile/
+
+# Pi local telemetry logs (performance probe)
+.pi/telemetry/
+
+# Optional Electron desktop shell
+desktop/node_modules/
+desktop/dist/
+desktop/out/
+
+# Local private/personal overrides (never tracked)
+GEMINI.md
+CLAUDE.md
+docs/academy/

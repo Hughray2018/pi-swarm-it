@@ -1,0 +1,62 @@
+{
+  "name": "swarm-it-desktop",
+  "version": "2.1.0",
+  "private": true,
+  "description": "SWARM IT local multi-agent desktop workspace.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist:win": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "it.swarm.desktop",
+    "productName": "SWARM IT",
+    "afterPack": "scripts/clean-resources.cjs",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "SWARM-IT.exe"
+    },
+    "extraResources": [
+      { "from": "build", "to": "build", "filter": ["icon.ico", "icon.png"] },
+      {
+        "from": "../gui",
+        "to": "gui",
+        "filter": ["index.html", "server.mjs", "assets/**/*.png", "assets/sprites/manifest.json"]
+      },
+      {
+        "from": "../scripts",
+        "to": "scripts",
+        "filter": ["sanitize.mjs", "validate-content.mjs"]
+      },
+      {
+        "from": "../.pi/extensions",
+        "to": ".pi/extensions",
+        "filter": ["zone-guard.ts", "swarm-tools.ts", "subagent/index.ts", "subagent/agents.ts"]
+      },
+      { "from": "../.pi/skills/team-architect", "to": ".pi/skills/team-architect", "filter": ["SKILL.md"] },
+      { "from": "../.pi/prompts", "to": ".pi/prompts", "filter": ["team-build.md", "red-pack.md"] },
+      { "from": "../templates", "to": "templates", "filter": ["teams/swarm-dev.json", "teams/saas-confidential.json"] }
+    ]
+  }
+}

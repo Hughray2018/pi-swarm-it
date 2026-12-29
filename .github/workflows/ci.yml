@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Syntax check
+        run: node --check gui/server.mjs scripts/sanitize.mjs scripts/validate-content.mjs src/loader.mjs
+
+      - name: Validate content
+        run: node scripts/validate-content.mjs
+
+      - name: Smoke test server on port 4179
+        run: |
+          PORT=4179 node gui/server.mjs > server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:4179/api/state > /dev/null 2>&1; then
+              break
+            fi
+            sleep 0.25
+          done
+
+          for path in / /api/state /api/auth-status; do
+            status=$(curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:4179${path}")
+            echo "GET ${path} -> ${status}"
+            if [ "$status" != "200" ]; then
+              cat server.log
+              exit 1
+            fi
+          done
