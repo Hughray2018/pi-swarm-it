@@ -14,12 +14,13 @@ $script:TelemetryDir = Join-Path $script:RepoRoot '.pi\telemetry'
 $script:ServerLog = Join-Path $script:TelemetryDir 'server.log'
 $script:LogQueue = New-Object 'System.Collections.Concurrent.ConcurrentQueue[string]'
 $script:LogBox = $null
-$script:LogOffset = 0
+$script:LogOffset = -1
 $script:ManagedProcess = $null
 $script:IsBusy = $false
 $script:Exiting = $false
 $script:TrayHintShown = $false
 $script:AllButtons = @()
+$script:SingleInstanceMutex = $null
 
 function Add-Log {
     param(
@@ -34,8 +35,25 @@ function Add-Log {
     }
 }
 
+function Test-PortListeningFast {
+    param([int]$Port)
+    try {
+        $listeners = [System.Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners()
+        foreach ($ep in $listeners) {
+            if ($ep.Port -eq $Port) { return $true }
+        }
+        return $false
+    } catch {
+        return $true
+    }
+}
+
 function Get-PortListeners {
     param([int]$Port)
+    # Fast <1ms .NET check avoids spawning netstat/WMI on the UI thread when port is idle (e.g. CDP 9222)
+    if (-not (Test-PortListeningFast -Port $Port)) {
+        return @()
+    }
     $ids = @()
     try {
         $conns = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue
@@ -44,17 +62,6 @@ function Get-PortListeners {
             if ($procId -gt 0 -and ($ids -notcontains $procId)) { $ids += $procId }
         }
     } catch { }
-    if ($ids.Count -eq 0) {
-        try {
-            $lines = & netstat -ano -p tcp 2>$null | Select-String -Pattern (':' + $Port + '\s+.*LISTENING\s+(\d+)\s*$')
-            foreach ($m in $lines) {
-                if ($m.Matches.Count -gt 0) {
-                    $procId = [int]$m.Matches[0].Groups[1].Value
-                    if ($procId -gt 0 -and ($ids -notcontains $procId)) { $ids += $procId }
-                }
-            }
-        } catch { }
-    }
     return @($ids | Where-Object { $_ -gt 0 })
 }
 
@@ -100,8 +107,10 @@ function Wait-ServerReady {
     param([int]$TimeoutSec = 15)
     $deadline = (Get-Date).AddSeconds($TimeoutSec)
     while ((Get-Date) -lt $deadline) {
-        if (Test-ServerReady) { return $true }
-        Start-Sleep -Milliseconds 300
+        if ($script:Exiting) { return $false }
+        if ((Test-PortListeningFast -Port $Port) -and (Test-ServerReady)) { return $true }
+        [System.Windows.Forms.Application]::DoEvents()
+        Start-Sleep -Milliseconds 150
     }
     return $false
 }
@@ -157,7 +166,8 @@ function Stop-PortProcesses {
     for ($i = 0; $i -lt 30; $i++) {
         $remaining = @(Get-PortListeners -Port $Port | Where-Object { $_ -gt 0 -and $_ -ne $myPid })
         if ($remaining.Count -eq 0) { break }
-        Start-Sleep -Milliseconds 200
+        [System.Windows.Forms.Application]::DoEvents()
+        Start-Sleep -Milliseconds 150
     }
 }
 
@@ -234,6 +244,13 @@ if ($SelfTest) {
 }
 
 # ==================== WinForms UI ====================
+
+# Single-instance guard to prevent duplicate tray icons / competing manager processes
+$createdNew = $false
+$script:SingleInstanceMutex = New-Object System.Threading.Mutex($true, 'Local\SWARM_IT_Manager_SingleInstance', [ref]$createdNew)
+if (-not $createdNew) {
+    exit 0
+}
 
 [System.Windows.Forms.Application]::EnableVisualStyles()
 [System.Windows.Forms.Application]::SetCompatibleTextRenderingDefault($false)
@@ -485,14 +502,21 @@ function Update-LogFromServerFile {
         $fs = [System.IO.File]::Open($script:ServerLog, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, ([System.IO.FileShare]::ReadWrite -bor [System.IO.FileShare]::Delete))
         try {
             $len = $fs.Length
+            # On initial attach, tail only the last 16 KB so large server.log files never freeze WinForms
+            if ($script:LogOffset -lt 0) {
+                $script:LogOffset = [Math]::Max([int64]0, $len - 16384)
+            }
             if ($len -lt $script:LogOffset) { $script:LogOffset = 0 }
             if ($len -eq $script:LogOffset) { return }
+            $maxChunk = 32768
+            $toRead = [int][Math]::Min($len - $script:LogOffset, $maxChunk)
             [void]$fs.Seek($script:LogOffset, [System.IO.SeekOrigin]::Begin)
-            $count = [int]($len - $script:LogOffset)
-            $buf = New-Object byte[] $count
-            $read = $fs.Read($buf, 0, $count)
+            $buf = New-Object byte[] $toRead
+            $read = $fs.Read($buf, 0, $toRead)
             if ($read -gt 0) {
                 $chunk = [System.Text.Encoding]::UTF8.GetString($buf, 0, $read)
+                # Normalize bare LF (\n) from Node.js to CRLF (\r\n) for WinForms TextBox
+                $chunk = $chunk -replace "(?<!\r)\n", "`r`n"
                 $script:LogOffset += $read
                 Append-LogBoxText -Text $chunk
             } else {
@@ -617,8 +641,8 @@ $logTimer.Add_Tick({
 })
 
 $statusTimer = New-Object System.Windows.Forms.Timer
-$statusTimer.Interval = 2000
-$statusTimer.Add_Tick({ try { Update-StatusUi } catch { } })
+$statusTimer.Interval = 3000
+$statusTimer.Add_Tick({ try { if (-not $script:IsBusy) { Update-StatusUi } } catch { } })
 
 $form.Add_Shown({
     Add-Log ('SWARM IT 服务管理器已启动 (端口 ' + $Port + '，CDP ' + $CdpPort + ')')
@@ -633,6 +657,7 @@ $form.Add_FormClosed({
     $logTimer.Stop()
     $statusTimer.Stop()
     try { $script:Notify.Visible = $false; $script:Notify.Dispose() } catch { }
+    try { if ($null -ne $script:SingleInstanceMutex) { $script:SingleInstanceMutex.ReleaseMutex(); $script:SingleInstanceMutex.Dispose() } } catch { }
 })
 
 [System.Windows.Forms.Application]::Run($form)
